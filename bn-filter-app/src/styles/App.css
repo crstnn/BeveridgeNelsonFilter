@@ -119,6 +119,21 @@ a:hover {
     padding: 10px;
 }
 
+/* Equal outer columns keep the middle name centred over the line below */
+.footer .authors {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: 14px;
+}
+
+.footer .authors a:first-child {
+    justify-self: end;
+}
+
+.footer .authors a:last-child {
+    justify-self: start;
+}
+
 .footer .handle {
     margin-top: 5px;
     font-size: x-small;

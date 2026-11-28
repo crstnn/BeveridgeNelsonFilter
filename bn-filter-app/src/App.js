@@ -88,14 +88,15 @@ const App = () => {
             </main>
 
             <footer className="footer">
-                <a href="https://sites.google.com/site/guneskamber" rel="noopener noreferrer" target="_blank">
-                    Gunes Kamber</a>&nbsp;&nbsp;&nbsp;&nbsp;
-                <a href="https://sites.google.com/site/jamescmorley" rel="noopener noreferrer" target="_blank">
-                    James Morley</a>&nbsp;&nbsp;&nbsp;&nbsp;
-                <a href="https://sites.google.com/site/benjaminwongshijie" rel="noopener noreferrer"
-                   target="_blank">
-                    Benjamin Wong</a>
-                <br/>
+                <div className="authors">
+                    <a href="https://sites.google.com/site/guneskamber" rel="noopener noreferrer" target="_blank">
+                        Gunes Kamber</a>
+                    <a href="https://sites.google.com/site/jamescmorley" rel="noopener noreferrer" target="_blank">
+                        James Morley</a>
+                    <a href="https://sites.google.com/site/benjaminwongshijie" rel="noopener noreferrer"
+                       target="_blank">
+                        Benjamin Wong</a>
+                </div>
                 <div className="handle">
                     <a href="https://crstnn.github.io/" rel="noopener noreferrer" target="_blank">Cristian Corrado</a>
                 </div>
