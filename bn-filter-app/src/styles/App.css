@@ -116,7 +116,7 @@ a:hover {
     background-color: #F7F7F7;
     border-top: 1px solid #E7E7E7;
     text-align: center;
-    padding: 10px;
+    padding: 20px 10px;
 }
 
 /* Equal outer columns keep the middle name centred over the line below */
