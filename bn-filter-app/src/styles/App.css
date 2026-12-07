@@ -8,7 +8,7 @@
 .App {
     flex: 1;
     width: calc(100% - 32px);
-    max-width: 1040px;
+    max-width: 880px;
     margin: 28px auto 36px;
     padding: 4px 28px 36px;
     text-align: center;
@@ -50,7 +50,7 @@
 }
 
 .information {
-    max-width: 800px;
+    max-width: 680px;
     margin: 3vh auto;
 }
 
@@ -105,7 +105,7 @@ a:hover {
 
 .plotWrap {
     width: 100%;
-    max-width: 880px;
+    max-width: 720px;
     margin: 0 auto;
 }
 
@@ -116,7 +116,7 @@ a:hover {
     background-color: #F7F7F7;
     border-top: 1px solid #E7E7E7;
     text-align: center;
-    padding: 10px;
+    padding: 20px 10px;
 }
 
 /* Equal outer columns keep the middle name centred over the line below */
