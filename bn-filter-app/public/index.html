@@ -3,6 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.png" />
+    <link rel="preload" href="%PUBLIC_URL%/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%PUBLIC_URL%/fonts/roboto-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Roboto";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("%PUBLIC_URL%/fonts/roboto-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Roboto";
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url("%PUBLIC_URL%/fonts/roboto-latin-500-normal.woff2") format("woff2");
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a6782" />
     <meta name="google-site-verification" content="N5MmXLsEwfeNXagrJ7FvM0bn6vy8Tp-0xtAxSKRd1Po" />
