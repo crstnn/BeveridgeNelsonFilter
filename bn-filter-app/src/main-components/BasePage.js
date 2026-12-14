@@ -1,4 +1,5 @@
 import React, {useEffect, useReducer} from 'react';
+import ReactGA from 'react-ga4';
 import StartMenu from './StartMenu';
 import ParametersForm from "./ParametersForm";
 import DataForm from "./DataForm";
@@ -392,6 +393,16 @@ const BasePage = ({initialState}) => {
         return outliersForSE
     }
 
+    // The run's settings, never the values of a pasted series (FRED codes are public).
+    const trackRun = transform => ReactGA.event('run_estimation', {
+        data_source: state.dataInputType === FRED ? 'fred' : 'own',
+        ...(state.dataInputType === FRED ? {series: state.mnemonic.toUpperCase()} : {}),
+        frequency: state.dataInputType === FRED ? state.frequencyFRED : state.frequency,
+        delta_select: state.deltaSelect,
+        transform,
+        deeplink: state.isDeeplinkApply,
+    });
+
     const getResults = (errorsDisplayedCount, onSuccessCallback, onFetchErrorCallback) => e => {
         e?.preventDefault();
 
@@ -408,6 +419,7 @@ const BasePage = ({initialState}) => {
             cancelLoading();
         } else if (errorsDisplayedCount() === 0) {
             onSuccessCallback();
+            trackRun(transform);
             if (state.dataInputType === FRED) getResultsForFREDData({onFetchErrorCallback, transform});
             else if (state.dataInputType === USER) getResultsForUserSpecifiedData({onFetchErrorCallback, transform});
         } else {
