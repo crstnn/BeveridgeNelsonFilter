@@ -18,14 +18,11 @@ import {DateAbstract} from "./utils/date";
 
 const {analytics: {GA}} = CONFIG;
 
+// Also sends the page view: gtag's config command does so by default.
 ReactGA.initialize(GA.BASE_PAGE_TRACKING_ID);
 
 
 const App = () => {
-
-    useEffect(() => {
-        ReactGA.send({hitType: "pageview", page: window.location.pathname});
-    }, []);
 
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
