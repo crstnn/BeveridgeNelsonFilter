@@ -41,3 +41,5 @@ jobs:
 
       - name: Deploy GH pages
         run: npm run deploy
+        env:
+          REACT_APP_COMMIT: ${{ github.sha }}
