@@ -60,3 +60,6 @@ export const LOADING_STEP = 4;
 
 export const FRED = 'FRED';
 export const USER = 'USER';
+
+// The commit this build was made from (set by the deploy workflow), or 'dev'.
+export const APP_VERSION = (process.env.REACT_APP_COMMIT || 'dev').slice(0, 7);

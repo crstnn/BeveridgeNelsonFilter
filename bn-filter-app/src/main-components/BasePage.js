@@ -14,7 +14,7 @@ import {
     getDifferencingPeriod,
     pairArrayToParamStr
 } from "../utils/utils";
-import {FRED, PARAMETERS_STEP, USER} from "../utils/consts";
+import {APP_VERSION, FRED, PARAMETERS_STEP, USER} from "../utils/consts";
 
 const {field, URL} = CONFIG;
 
@@ -394,14 +394,24 @@ const BasePage = ({initialState}) => {
     }
 
     // The run's settings, never the values of a pasted series (FRED codes are public).
-    const trackRun = transform => ReactGA.event('run_estimation', {
-        data_source: state.dataInputType === FRED ? 'fred' : 'own',
-        ...(state.dataInputType === FRED ? {series: state.mnemonic.toUpperCase()} : {}),
-        frequency: state.dataInputType === FRED ? state.frequencyFRED : state.frequency,
-        delta_select: state.deltaSelect,
-        transform,
-        deeplink: state.isDeeplinkApply,
-    });
+    const trackRun = transform => {
+        const isFred = state.dataInputType === FRED;
+        const usesRollingWindow = ["nd", "sm"].includes(state.demean);
+        ReactGA.event('run_estimation', {
+            data_source: isFred ? 'fred' : 'own',
+            ...(isFred ? {series: state.mnemonic.toUpperCase()} : {}),
+            frequency: isFred ? state.frequencyFRED : state.frequency,
+            delta_select: state.deltaSelect,
+            delta: state.delta,
+            demean: state.demean,
+            ...(usesRollingWindow ? {rolling_window: state.rollingWindow} : {}),
+            iterative_backcasting: state.iterativeBackcasting,
+            transform,
+            ...(transform ? {p_code: state.pCode, d_code: state.dCode, take_log: state.takeLog} : {}),
+            deeplink: state.isDeeplinkApply,
+            app_version: APP_VERSION,
+        });
+    };
 
     const getResults = (errorsDisplayedCount, onSuccessCallback, onFetchErrorCallback) => e => {
         e?.preventDefault();
