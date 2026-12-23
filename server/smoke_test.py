@@ -26,7 +26,7 @@ def run_filter(series):
 
 
 with open("BN_filter_R/USGDP_updated.csv") as f:
-    gdp = [float(row[-1]) for row in list(csv.reader(f))[1:]]
+    gdp = [float(row[-1]) for row in csv.reader(f)]
 
 # never finishes without the time limit
 endless = [100 + i * 0.8 + 3 * math.sin(i / 5) + ((i * 37) % 11) / 10 for i in range(120)]
