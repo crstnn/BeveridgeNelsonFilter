@@ -1,1 +1,0 @@
-web: gunicorn --workers=2 --threads=3 --limit-request-line 8190 --timeout 21 wsgi:app
