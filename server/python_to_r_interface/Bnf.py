@@ -1,6 +1,24 @@
 import gc
 
+from rpy2.rinterface_lib.embedded import RRuntimeError
+
 from python_to_r_interface.utils import convert_to_float, create_int_array
+
+# Some series send the delta search into a near-endless loop, which would block the worker for everyone.
+# Kept just under the frontend's 20-second timeout.
+MAX_RUN_SECONDS = 18
+
+BNF_WITH_TIME_LIMIT = """
+function(seconds, ...) {
+    on.exit(setTimeLimit())
+    setTimeLimit(elapsed = seconds)
+    bnf(...)
+}
+"""
+
+
+class BNFTimeoutError(Exception):
+    pass
 
 
 class BNF:
@@ -35,18 +53,25 @@ class BNF:
         self.cycle = self.trend = self.cycle_ci = self.cycle_ci_adjusted = None
 
     def run(self):
-        bnf_output = self.r_instance('bnf')(self.time_series_float_vector,
-                                            iterative=self.iterative,
-                                            window=self.window,
-                                            delta_select=self.delta_select,
-                                            fixed_delta=self.delta,
-                                            d0=self.d0,
-                                            demean=self.demean,
-                                            adjusted_bands=self.return_adjusted_bands,
-                                            outliers=self.outliers_for_se,
-                                            dynamic_bands=self.dynamic_bands,
-                                            ib=self.ib,
-                                            )
+        try:
+            bnf_output = self.r_instance(BNF_WITH_TIME_LIMIT)(
+                MAX_RUN_SECONDS,
+                self.time_series_float_vector,
+                iterative=self.iterative,
+                window=self.window,
+                delta_select=self.delta_select,
+                fixed_delta=self.delta,
+                d0=self.d0,
+                demean=self.demean,
+                adjusted_bands=self.return_adjusted_bands,
+                outliers=self.outliers_for_se,
+                dynamic_bands=self.dynamic_bands,
+                ib=self.ib,
+            )
+        except RRuntimeError as e:
+            if "reached elapsed time limit" in str(e):
+                raise BNFTimeoutError from e
+            raise
 
         self.trend = [convert_to_float(v) for v in bnf_output.rx2('trend')]
         self.cycle = [convert_to_float(v) for v in bnf_output.rx2('cycle')]

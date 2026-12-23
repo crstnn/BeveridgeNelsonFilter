@@ -66,6 +66,11 @@ def handle_series_transformation_params(series):
                                   take_log=request.args.get("take_log") == "true")
 
 
+@app.errorhandler(BNFTimeoutError)
+def handle_bnf_timeout(_):
+    return jsonify(error="The filter took too long to run"), 504
+
+
 @app.route('/')
 def index():
     return "alive"
