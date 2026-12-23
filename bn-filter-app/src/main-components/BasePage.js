@@ -68,6 +68,7 @@ const BasePage = ({initialState}) => {
             trendAdjustedCIUB: [],
             outliersForSE: [],
             alertErrorType: null, // overarching alert text
+            serverMessage: undefined, // replaces the general SERVER text
             fieldErrorMessages: {},
             isLoading: false,
             displaySeriesAndTrend: true,
@@ -207,9 +208,11 @@ const BasePage = ({initialState}) => {
                 onFetchErrorCallback();
                 throw e;
             })
-            .then((response) => {
+            .then(async (response) => {
                 if (response.status !== 200) {
-                    setState({alertErrorType: "SERVER"});
+                    // limits explain themselves; anything else gets the general message
+                    const {error} = [429, 503].includes(response.status) ? await response.json().catch(() => ({})) : {};
+                    setState({alertErrorType: "SERVER", serverMessage: error});
                     onFetchErrorCallback();
                     throw new Error("bad status");
                 } else {

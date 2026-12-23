@@ -2,12 +2,10 @@ import gc
 
 from rpy2.rinterface_lib.embedded import RRuntimeError
 
+from global_config import MAX_RUN_SECONDS
 from python_to_r_interface.utils import convert_to_float, create_int_array
 
-# Some series send the delta search into a near-endless loop, which would block the worker for everyone.
-# Kept just under the frontend's 20-second timeout.
-MAX_RUN_SECONDS = 18
-
+# Some series send the delta search into a near-endless loop, which would block the worker for everyone
 BNF_WITH_TIME_LIMIT = """
 function(seconds, ...) {
     on.exit(setTimeLimit())

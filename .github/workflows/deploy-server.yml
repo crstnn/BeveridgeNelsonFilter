@@ -1,0 +1,67 @@
+name: Deploy server to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - server/**
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-server
+
+env:
+  IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/bnf/bnf-api:${{ github.sha }}
+
+jobs:
+  deploy:
+    # does nothing until infra/gcp-setup.sh has been run and the variables are set
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" server
+          docker push "$IMAGE"
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: bnf-api
+          image: ${{ env.IMAGE }}
+          region: ${{ vars.GCP_REGION }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          # One worker, so each instance has one run slot and one usage file
+          flags: >-
+            --service-account=${{ vars.GCP_RUNTIME_SA }}
+            --cpu=1 --memory=1Gi --concurrency=4
+            --min-instances=0 --max-instances=3 --timeout=60
+            --add-volume=name=state,type=cloud-storage,bucket=${{ vars.GCP_PROJECT_ID }}-bnf-state
+            --add-volume-mount=volume=state,mount-path=/state
+            --cpu-boost --execution-environment=gen2
+            --allow-unauthenticated
+          env_vars: |
+            IS_PROD=1
+            WEB_CONCURRENCY=1
+            USAGE_DIR=/state/usage
+            APP_VERSION=${{ github.sha }}
+          env_vars_update_strategy: overwrite
+          secrets: |
+            FRED_API_KEY=fred-api-key:latest
+      - name: Check it is live
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          health="$(curl -fsS "$URL/health")"
+          echo "$URL $health" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$health" | grep -q "$GITHUB_SHA"

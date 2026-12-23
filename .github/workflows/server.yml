@@ -5,6 +5,7 @@ on:
     paths:
       - server/**
       - .github/workflows/server.yml
+      - infra/**
 
 permissions:
   contents: read
@@ -18,9 +19,13 @@ jobs:
         working-directory: ./server
     steps:
       - uses: actions/checkout@v7
+      - run: shellcheck -S warning ../infra/gcp-setup.sh
       - run: docker build -t bn-server .
-      - run: docker run -d --name bn-server -p 8000:8000 -e PORT=8000 -e IS_PROD=1 --memory 512m bn-server
-      - run: curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/
+      - run: docker run --rm -e IS_PROD=1 bn-server python -m unittest test_limits
+      - name: Start it, as on Cloud Run
+        run: |
+          docker run -d --name bn-server -p 8000:8000 -e PORT=8000 -e IS_PROD=1 -e WEB_CONCURRENCY=1 --cpus 1 --memory 1g bn-server
+          time timeout 60 sh -c 'until curl -sf http://localhost:8000/health; do sleep 0.1; done'
       - run: python3 smoke_test.py http://localhost:8000
       - if: always()
         run: docker logs bn-server && docker stats --no-stream bn-server && docker images bn-server

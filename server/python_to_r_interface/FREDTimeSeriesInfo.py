@@ -13,7 +13,7 @@ class FREDTimeSeriesInfo:
             'api_key': FRED_API_KEY,
             'file_type': 'json',
         }
-        response = requests.get(FRED_INFO_URL, params=parameters)
+        response = requests.get(FRED_INFO_URL, params=parameters, timeout=10)
         if response.status_code != 200: raise Exception("Bad status (FRED mnemonic not found)")
 
         series_info = response.json()['seriess'][0]
