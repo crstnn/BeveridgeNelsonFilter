@@ -8,7 +8,6 @@ from limits import RateLimiter, RunSlot, RunSlotBusy, UsageBudget
 from python_to_r_interface.Bnf import *
 from python_to_r_interface.FREDTimeSeries import *
 from python_to_r_interface.FREDTimeSeriesInfo import FREDTimeSeriesInfo
-from python_to_r_interface.TestTimeSeries import *
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024
@@ -87,7 +86,7 @@ def limit_runs(endpoint):
 
         allowed, retry_after = rate_limiter.allow(get_client_ip())
         if not allowed:
-            message = f"You have reached the limit of {rate_limiter.per_hour} runs an hour. Try again in {-(-retry_after // 60)} min."
+            message = f"Your network has reached the limit of {rate_limiter.per_hour} runs an hour. Try again in {-(-retry_after // 60)} min."
             return jsonify(error=message), 429, {"Retry-After": retry_after}
 
         return endpoint(*args, **kwargs)
@@ -147,16 +146,3 @@ def bnf_user_specified_time_series():
         bnf.run()
 
     return jsonify(user_series.get_series_dict() | bnf.get_result_dict())
-
-
-@app.route('/bnf/test-time-series', methods=['POST'])
-def bnf_test_time_series():
-    us_gdp = TestTimeSeries()  # default GDPC1
-    us_gdp.set_transformation_defaults()
-
-    bnf = BNF(us_gdp, R, window=40, delta_select=2, delta=0.05, ib=True, demean="dm")
-    bnf.run()
-
-    res = jsonify(bnf.get_result_dict())
-
-    return res

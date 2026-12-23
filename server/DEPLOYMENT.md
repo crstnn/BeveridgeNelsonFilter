@@ -26,7 +26,7 @@ Set in `config.ini`; an environment variable of the same name overrides one.
 |---|---|
 | Length of a run | 18 s |
 | Wait for a free slot | 10 s |
-| Runs per visitor (per instance) | 60 an hour |
+| Runs per internet address (per instance) | 500 an hour, as a class can share one |
 | Run time, all visitors | 2 h a day, 8 h a month (UTC) |
 | Cloud Run instances | 3 |
 | Google spend cap / email alert | 6 / 7 a month, in the billing currency |
