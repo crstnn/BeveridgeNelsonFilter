@@ -10,8 +10,13 @@ where merging a change to `server/` deploys it.
    `PROJECT_ID=<project-id> GITHUB_REPO=crstnn/BeveridgeNelsonFilter bash infra/gcp-setup.sh`.
 3. Add the five values it prints as GitHub Actions variables.
 4. Run the **Deploy server to Cloud Run** workflow. Its summary shows the URL.
-5. Compare it with Heroku, then change `baseBackendURL` in `bn-filter-app/src/config.js`
-   and raise the 20-second timeout in `fetchWithTimeout` to allow for a cold start.
+5. Compare it with Heroku, then change `baseBackendURL` in `bn-filter-app/src/config.js`.
+
+## Cold starts
+
+Cloud Run stops the server after about 15 idle minutes. bayesian-local-projections takes
+3.5 to 7.5 s to start again, so the site does what that one does: it wakes the server when
+the page and the data form open, and retries when Cloud Run turns a request away.
 
 ## Limits
 

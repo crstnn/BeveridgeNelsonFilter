@@ -2,9 +2,12 @@ import React from 'react';
 import './styles/index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import {wakeServer} from './utils/utils';
 
 import {createRoot} from 'react-dom/client';
 import {HashRouter} from 'react-router-dom';
+
+wakeServer();
 
 const container = document.getElementById('root');
 const root = createRoot(container);
