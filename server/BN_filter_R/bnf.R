@@ -533,8 +533,8 @@ plot.bnfClass <- function(x,
                       by = 1)
     }
 
-    c_ub <- ceiling(ifelse(plot_ci, max(x$cycle + x$cycle_ci, na.rm = TRUE), max(x$cycle, na.rm = TRUE)))
-    c_lb <- floor(ifelse(plot_ci, min(x$cycle - x$cycle_ci, na.rm = TRUE), min(x$cycle, na.rm = TRUE)))
+    c_ub <- ceiling(ifelse(plot_ci, ceiling(max(x$cycle, na.rm = TRUE) + na.omit(x$cycle_ci)), max(x$cycle, na.rm = TRUE)))
+    c_lb <- floor(ifelse(plot_ci, floor(min(x$cycle, na.rm = TRUE) - na.omit(x$cycle_ci)), min(x$cycle, na.rm = TRUE)))
 
     # Establish the cycle plotting region
     plot(
