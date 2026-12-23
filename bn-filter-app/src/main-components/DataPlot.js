@@ -10,7 +10,7 @@ import {
     ToggleButtonGroup,
     Tooltip,
 } from "@mui/material";
-import {CSVLink} from "react-csv";
+import {CSVLink} from "react-csv-plus";
 import {buildModelApplicationUrl, colsToRows, getDifferencingPeriod} from "../utils/utils";
 import {FRED} from "../utils/consts";
 import ShareButton from "./components/ShareButton";
