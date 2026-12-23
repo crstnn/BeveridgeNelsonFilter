@@ -14,6 +14,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+# The base image has no compiled standard library, which slows down every start
+RUN python -m compileall -q -j 0 /usr/local/lib/python3.13 /app
 RUN useradd --uid 10001 --no-create-home app
 USER app
 

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Button, Divider, ToggleButton, ToggleButtonGroup,} from "@mui/material";
 import '../styles/App.css';
 import FREDDataForm from "./FREDDataForm";
 import UserDataForm from "./UserDataForm";
 import {FRED, USER} from "../utils/consts";
+import {wakeServer} from "../utils/utils";
 
 const DataForm = ({
                       errors,
@@ -16,6 +17,9 @@ const DataForm = ({
                   }) => {
     const {handleChange, setState} = handlers;
     const dataInputType = values.dataInputType;
+
+    // again, for a tab that has been left open
+    useEffect(wakeServer, []);
 
     const toggleDataInputType = e => {
         const

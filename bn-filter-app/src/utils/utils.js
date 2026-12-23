@@ -2,6 +2,7 @@ import {MenuItem} from "@mui/material";
 import React from "react";
 import {MODEL_PARAMS, MODEL_QUERY_PARAMS, TRANSFORMATION_PARAMS, TRANSFORMATION_QUERY_PARAMS} from "./consts";
 import {DateAbstract} from "./date";
+import {CONFIG} from "../config";
 
 export const colsToRows = (...columns) => {
 
@@ -33,11 +34,39 @@ const pairToParam = (paramName, currPair) =>
 
 export const pairArrayToParamStr = arr => arr.reduce(pairToParam, '?').slice(0, -1);
 
-export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 20000}) { // 20 second timeout
+// The server sleeps when idle and takes a few seconds to start, so wake it before it's needed.
+// Failures don't matter here: the real requests report their own.
+export const wakeServer = () => {
+    fetch(CONFIG.URL.baseBackendURL + "/").catch(() => {});
+};
+
+const RETRY_WAITS = [2000, 5000];
+
+// The host turned the request away (starting up or full). The server's own refusals come with an `error`.
+const isRefusedByHost = async response =>
+    [429, 502, 503, 504].includes(response.status) && !(await response.clone().json().catch(() => ({}))).error;
+
+const fetchWithRetry = async (url, options) => {
+    for (const wait of RETRY_WAITS) {
+        try {
+            const response = await fetch(url, options);
+            if (!await isRefusedByHost(response)) return response;
+        } catch (e) {
+            if (!(e instanceof TypeError)) throw e; // only network errors, not a timeout
+        }
+        await new Promise(resolve => setTimeout(resolve, wait));
+    }
+    return fetch(url, options);
+};
+
+// 40 seconds allows for the server starting, a short queue and the longest run (18 seconds)
+export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 40000}) {
     const
         controller = new AbortController(),
-        timeoutID = setTimeout(() => controller.abort(), timeout),
-        f = await fetch(url,
+        timeoutID = setTimeout(() => controller.abort(), timeout);
+
+    try {
+        return await fetchWithRetry(url,
             {
                 method,
                 body: JSON.stringify(body),
@@ -45,8 +74,9 @@ export async function fetchWithTimeout({url, method = "GET", body = undefined, t
                 signal: controller.signal
             }
         );
-    clearTimeout(timeoutID);
-    return f;
+    } finally {
+        clearTimeout(timeoutID);
+    }
 }
 
 export const createMenuItems = option => option.map((item) => <MenuItem value={item.value}>{item.text}</MenuItem>)
