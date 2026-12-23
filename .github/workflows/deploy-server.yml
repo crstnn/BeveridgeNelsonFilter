@@ -41,11 +41,13 @@ jobs:
           image: ${{ env.IMAGE }}
           region: ${{ vars.GCP_REGION }}
           project_id: ${{ vars.GCP_PROJECT_ID }}
-          # One worker, so each instance has one run slot and one usage file
+          # One worker, so each instance has one run slot and one usage file.
+          # Two requests each: more would queue here while other instances are free.
+          # --max limits the whole service, --max-instances each revision.
           flags: >-
             --service-account=${{ vars.GCP_RUNTIME_SA }}
-            --cpu=1 --memory=1Gi --concurrency=4
-            --min-instances=0 --max-instances=3 --timeout=60
+            --cpu=1 --memory=1Gi --concurrency=2
+            --min-instances=0 --max=8 --max-instances=8 --timeout=60
             --add-volume=name=state,type=cloud-storage,bucket=${{ vars.GCP_PROJECT_ID }}-bnf-state
             --add-volume-mount=volume=state,mount-path=/state
             --cpu-boost --execution-environment=gen2

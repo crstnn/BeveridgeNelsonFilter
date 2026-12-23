@@ -43,8 +43,10 @@ export const wakeServer = () => {
 const RETRY_WAITS = [2000, 5000];
 
 // The host turned the request away (starting up or full). The server's own refusals come with an `error`.
+export const HOST_REFUSAL_STATUSES = [429, 502, 503, 504];
+
 const isRefusedByHost = async response =>
-    [429, 502, 503, 504].includes(response.status) && !(await response.clone().json().catch(() => ({}))).error;
+    HOST_REFUSAL_STATUSES.includes(response.status) && !(await response.clone().json().catch(() => ({}))).error;
 
 const fetchWithRetry = async (url, options) => {
     for (const wait of RETRY_WAITS) {
@@ -59,8 +61,8 @@ const fetchWithRetry = async (url, options) => {
     return fetch(url, options);
 };
 
-// 40 seconds allows for the server starting, a short queue and the longest run (18 seconds)
-export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 40000}) {
+// 50 seconds allows for the server starting, the queue (20 seconds) and the longest run (18 seconds)
+export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 50000}) {
     const
         controller = new AbortController(),
         timeoutID = setTimeout(() => controller.abort(), timeout);
