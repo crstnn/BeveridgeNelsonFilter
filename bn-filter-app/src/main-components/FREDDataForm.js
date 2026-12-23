@@ -13,12 +13,14 @@ import {
 } from "@mui/material";
 import DatePicker, {sameTimeFor} from "./components/DatePicker";
 import {CONFIG} from "../config.js";
-import {createMenuItems, fetchWithTimeout, pairArrayToParamStr} from "../utils/utils";
+import {createMenuItems, fetchWithTimeout, HOST_REFUSAL_STATUSES, pairArrayToParamStr} from "../utils/utils";
 import {ThreeDots} from "react-loader-spinner";
 import {DateAbstract} from "../utils/date";
 import InfoIcon from "@mui/icons-material/Info";
 
 const {field, URL} = CONFIG;
+
+const SERVER_BUSY_MESSAGE = "The server is busy or could not be reached. Try again in a minute.";
 
 export default class FREDDataForm extends Component {
 
@@ -82,14 +84,15 @@ export default class FREDDataForm extends Component {
                             timeoutError: true,
                             loading: false,
                         });
-                    setErrorMessage("mnemonic", "Internal error: Come back later");
+                    setErrorMessage("mnemonic", SERVER_BUSY_MESSAGE);
                     throw e;
                 })
                 .then((response) => {
                     setState({mnemonic: this.state.mnemonic})
                     if (response.status !== 200) {
                         responseSuccess();
-                        setErrorMessage("mnemonic", "This mnemonic is not available");
+                        setErrorMessage("mnemonic", HOST_REFUSAL_STATUSES.includes(response.status) ?
+                            SERVER_BUSY_MESSAGE : "This mnemonic is not available");
                         throw new Error("bad status");
                     } else {
                         return response;
