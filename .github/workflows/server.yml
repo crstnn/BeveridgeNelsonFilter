@@ -1,0 +1,26 @@
+name: Server
+
+on:
+  pull_request:
+    paths:
+      - server/**
+      - .github/workflows/server.yml
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ./server
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bn-server .
+      - run: docker run -d --name bn-server -p 8000:8000 -e PORT=8000 -e IS_PROD=1 --memory 512m bn-server
+      - run: curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/
+      - run: python3 smoke_test.py http://localhost:8000
+      - if: always()
+        run: docker logs bn-server && docker stats --no-stream bn-server && docker images bn-server
