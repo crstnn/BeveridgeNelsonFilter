@@ -23,7 +23,7 @@ jobs:
       - name: Set up node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: bn-filter-app/.nvmrc
           cache: npm
           cache-dependency-path: bn-filter-app/package-lock.json
 

@@ -3,6 +3,10 @@
   "name": "bn-filter-app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x",
+    "npm": ">=11"
+  },
   "dependencies": {
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.0",
