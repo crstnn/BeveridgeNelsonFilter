@@ -168,7 +168,7 @@ const ParametersForm = ({handlers, values, errors, prevStep, nextStep, cancelLoa
             <div>
                 {values.isLoading === null ?
                     <ErrorAlert
-                        tagName={alertErrors[values.alertErrorType]}
+                        tagName={(values.alertErrorType === "SERVER" && values.serverMessage) || alertErrors[values.alertErrorType]}
                         close={() => {
                             setState({isLoading: false});
                         }}/>

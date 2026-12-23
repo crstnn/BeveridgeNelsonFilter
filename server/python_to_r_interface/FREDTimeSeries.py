@@ -39,7 +39,7 @@ class FREDTimeSeries(TimeSeries):
             'observation_end': self.obs_end,
         }
 
-        self.FRED_response = requests.get(FRED_OBS_URL, params=parameters).json()
+        self.FRED_response = requests.get(FRED_OBS_URL, params=parameters, timeout=10).json()
 
     def _create_obs_list(self):
         self._y = []

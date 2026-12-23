@@ -32,3 +32,17 @@ FRED_OBS_URL = config['URL']['FRED_OBS_URL']
 FRED_INFO_URL = config['URL']['FRED_INFO_URL']
 
 FRED_FREQUENCIES = ('d', 'w', 'bw', 'm', 'q', 'sa', 'a')
+
+
+def get_limit(name):
+    return int(os.environ.get(name, config['LIMITS'][name]))
+
+
+MAX_RUN_SECONDS = get_limit('MAX_RUN_SECONDS')
+QUEUE_WAIT_SECONDS = get_limit('QUEUE_WAIT_SECONDS')
+RUNS_PER_HOUR = get_limit('RUNS_PER_HOUR')
+RUN_SECONDS_PER_DAY = get_limit('RUN_SECONDS_PER_DAY')
+RUN_SECONDS_PER_MONTH = get_limit('RUN_SECONDS_PER_MONTH')
+USAGE_DIR = os.environ.get('USAGE_DIR')
+
+APP_VERSION = os.environ.get('APP_VERSION', 'dev')

@@ -1,0 +1,33 @@
+# Deploying the server
+
+The server runs on Heroku (released by hand). This sets it up on Google Cloud Run,
+where merging a change to `server/` deploys it.
+
+## Setting up Cloud Run (once)
+
+1. Create a Google Cloud project and link a billing account.
+2. In Cloud Shell, clone this repository and run
+   `PROJECT_ID=<project-id> GITHUB_REPO=crstnn/BeveridgeNelsonFilter bash infra/gcp-setup.sh`.
+3. Add the five values it prints as GitHub Actions variables.
+4. Run the **Deploy server to Cloud Run** workflow. Its summary shows the URL.
+5. Compare it with Heroku, then change `baseBackendURL` in `bn-filter-app/src/config.js`
+   and raise the 20-second timeout in `fetchWithTimeout` to allow for a cold start.
+
+## Limits
+
+Set in `config.ini`; an environment variable of the same name overrides one.
+
+| Limit | Value |
+|---|---|
+| Length of a run | 18 s |
+| Wait for a free slot | 10 s |
+| Runs per visitor (per instance) | 60 an hour |
+| Run time, all visitors | 1 h a day, 8 h a month (UTC) |
+| Cloud Run instances | 3 |
+| Google spend cap / email alert | 6 / 7 a month, in the billing currency |
+
+The free tier (180,000 vCPU-seconds a month) is shared by every project on a billing
+account. bayesian-local-projections can use 129,600 of it and 8 hours here uses 28,800,
+so raise either limit with the other in mind.
+
+To roll back: Cloud Run > bnf-api > Revisions.

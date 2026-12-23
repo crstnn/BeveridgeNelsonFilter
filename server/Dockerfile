@@ -14,6 +14,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+RUN useradd --uid 10001 --no-create-home app
+USER app
 
-# Heroku sets PORT, which gunicorn binds to by default
-CMD ["gunicorn", "--workers=2", "--threads=3", "--limit-request-line", "8190", "--timeout", "21", "wsgi:app"]
+# Gunicorn reads PORT and WEB_CONCURRENCY (the number of workers) from the environment
+ENV WEB_CONCURRENCY=2
+CMD ["gunicorn", "--threads=4", "--limit-request-line", "8190", "--timeout", "21", "wsgi:app"]
