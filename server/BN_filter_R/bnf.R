@@ -205,7 +205,7 @@ rolling_demean <- function(y, y_cycle, wind) {
 #' @param window rolling window length for dynamic demeaning and/or dynamic error bands
 #' (e.g., 40 is 10 years for quarterly data)
 #' @param ib logical, set to FALSE if no iterative backcasting as in KMW2018 (just unconditional mean),
-#' set to TRUE if iterative backcasting
+#' set to TRUE if iterative backcasting. If FALSE, there is no estimate for the first observation (NA)
 #' @param ... passed into error bands and piecewise_demean function
 #' @references
 #'  - Kamber G, Morley J, Wong B (2018). “Intuitive and Reliable Estimates of the Output
@@ -259,6 +259,11 @@ bnf <- function(y,
         warning("Setting @iterative to 0 where @demean is not 'dm'.")
         iterative <- 0
         }
+
+    # Iterating needs the change in cycle from the first observation, which only backcasting provides
+    if (!ib && demean == "dm" && iterative > 1) {
+        stop("Iterative dynamic demeaning needs iterative backcasting: set @ib to TRUE or @iterative to 1.")
+    }
 
     # Save 'ts' attributes if 'y' is a 'ts' object
     if (is.ts(y)) {
@@ -358,6 +363,15 @@ bnf <- function(y,
                                    outliers,
                                    adjusted_bands,
                                    bnf_result)
+
+    # Without backcasting there is no estimate for the first observation, so mark it as missing
+    if (!ib) {
+        cycle <- rbind(NA_real_, cycle)
+        bnf_result$BN_cycle_se <- rbind(NA_real_, bnf_result$BN_cycle_se)
+        if (adjusted_bands) {
+            bnf_result$BN_cycle_adjusted_se <- rbind(NA_real_, bnf_result$BN_cycle_adjusted_se)
+        }
+    }
 
     colnames(cycle) <- "Cycle"
 
@@ -519,8 +533,8 @@ plot.bnfClass <- function(x,
                       by = 1)
     }
 
-    c_ub <- ceiling(ifelse(plot_ci, ceiling(max(x$cycle) + x$cycle_ci), max(x$cycle)))
-    c_lb <- floor(ifelse(plot_ci, floor(min(x$cycle) - x$cycle_ci), min(x$cycle)))
+    c_ub <- ceiling(ifelse(plot_ci, max(x$cycle + x$cycle_ci, na.rm = TRUE), max(x$cycle, na.rm = TRUE)))
+    c_lb <- floor(ifelse(plot_ci, min(x$cycle - x$cycle_ci, na.rm = TRUE), min(x$cycle, na.rm = TRUE)))
 
     # Establish the cycle plotting region
     plot(
