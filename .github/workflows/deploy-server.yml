@@ -47,7 +47,7 @@ jobs:
           flags: >-
             --service-account=${{ vars.GCP_RUNTIME_SA }}
             --cpu=1 --memory=1Gi --concurrency=2
-            --min-instances=0 --max=8 --max-instances=8 --timeout=60
+            --min-instances=0 --max=8 --max-instances=8 --timeout=90
             --add-volume=name=state,type=cloud-storage,bucket=${{ vars.GCP_PROJECT_ID }}-bnf-state
             --add-volume-mount=volume=state,mount-path=/state
             --cpu-boost --execution-environment=gen2
