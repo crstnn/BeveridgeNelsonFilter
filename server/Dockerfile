@@ -21,4 +21,6 @@ USER app
 
 # Gunicorn reads PORT and WEB_CONCURRENCY (the number of workers) from the environment
 ENV WEB_CONCURRENCY=2
+# OpenBLAS starts a thread per host core, and on a 1-CPU instance they slow each other down
+ENV OPENBLAS_NUM_THREADS=1
 CMD ["gunicorn", "--threads=4", "--limit-request-line", "8190", "--timeout", "38", "wsgi:app"]
