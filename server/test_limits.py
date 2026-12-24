@@ -36,6 +36,15 @@ class UsageBudgetTest(unittest.TestCase):
             restarted = at(UsageBudget(100, 1000, folder, "three"), "2026-11-15T10:00")
             self.assertEqual(restarted.snapshot()["day_seconds"], 105)
 
+    def test_many_files_add_up_and_an_unreadable_one_is_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for i in range(40):
+                at(UsageBudget(1000, 1000, folder, f"instance-{i}"), "2026-11-15T10:00").record(i)
+            with open(f"{folder}/broken.json", "w") as broken:
+                broken.write("{")
+            total = at(UsageBudget(1000, 1000, folder, "new"), "2026-11-15T10:00").snapshot()
+            self.assertEqual(total["day_seconds"], sum(range(40)))
+
 
 class RunSlotTest(unittest.TestCase):
     def test_gives_up_when_busy_and_recovers(self):

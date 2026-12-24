@@ -16,6 +16,7 @@ import threading
 import time
 import uuid
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -24,6 +25,7 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 OTHER_INSTANCES_REFRESH_SECONDS = 30
+PARALLEL_READS = 16
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,16 @@ def _blank() -> dict:
 def _until(now: datetime, nxt: datetime) -> str:
     hours = (nxt - now).total_seconds() / 3600
     return "in under an hour" if hours < 1 else f"in about {round(hours)} hours"
+
+
+def _read_state(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        log.warning("Could not read %s", path)
+        return None
 
 
 class UsageBudget:
@@ -94,13 +106,11 @@ class UsageBudget:
         except OSError:
             log.warning("Could not list %s; counting this instance only", self.directory)
             paths = []
-        for path in paths:
-            try:
-                state = json.loads(path.read_text(encoding="utf-8"))
-            except FileNotFoundError:
-                continue
-            except (OSError, ValueError):
-                log.warning("Could not read %s", path)
+        # Each first read is a request to Cloud Storage, which adds up one at a time
+        with ThreadPoolExecutor(PARALLEL_READS) as pool:
+            states = list(pool.map(_read_state, paths))
+        for path, state in zip(paths, states):
+            if state is None:
                 continue
             if state.get("month") == month:
                 month_seconds += state.get("month_seconds", 0.0)
