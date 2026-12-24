@@ -24,8 +24,8 @@ Set in `config.ini`; an environment variable of the same name overrides one.
 
 | Limit | Value |
 |---|---|
-| Length of a run | 18 s |
-| Wait for a free slot | 20 s, longer than any run |
+| Length of a run | 35 s (long runs take about 1.5 times as long as on Heroku) |
+| Wait for a free slot | 40 s, longer than any run |
 | Runs per internet address (per instance) | 500 an hour, as a class can share one |
 | Run time, all visitors | 2 h a day, 8 h a month (UTC) |
 | Cloud Run instances | 8, with 2 requests each |

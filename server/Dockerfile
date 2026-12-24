@@ -21,4 +21,4 @@ USER app
 
 # Gunicorn reads PORT and WEB_CONCURRENCY (the number of workers) from the environment
 ENV WEB_CONCURRENCY=2
-CMD ["gunicorn", "--threads=4", "--limit-request-line", "8190", "--timeout", "21", "wsgi:app"]
+CMD ["gunicorn", "--threads=4", "--limit-request-line", "8190", "--timeout", "38", "wsgi:app"]
