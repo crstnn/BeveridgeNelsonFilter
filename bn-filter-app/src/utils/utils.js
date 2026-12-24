@@ -61,8 +61,8 @@ const fetchWithRetry = async (url, options) => {
     return fetch(url, options);
 };
 
-// 50 seconds allows for the server starting, the queue (20 seconds) and the longest run (18 seconds)
-export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 50000}) {
+// 90 seconds allows for the server starting, the queue (40 seconds) and the longest run (35 seconds)
+export async function fetchWithTimeout({url, method = "GET", body = undefined, timeout = 90000}) {
     const
         controller = new AbortController(),
         timeoutID = setTimeout(() => controller.abort(), timeout);

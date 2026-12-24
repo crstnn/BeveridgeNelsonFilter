@@ -1,7 +1,7 @@
 # Deploying the server
 
-The server runs on Heroku (released by hand). This sets it up on Google Cloud Run,
-where merging a change to `server/` deploys it.
+The server runs on Google Cloud Run, where merging a change to `server/` deploys it.
+To go back to the old Heroku server, revert `baseBackendURL` in `bn-filter-app/src/config.js`.
 
 ## Setting up Cloud Run (once)
 

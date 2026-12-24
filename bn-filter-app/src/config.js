@@ -189,7 +189,7 @@ export const CONFIG = Object.freeze({
         "TIMEOUT": SERVER_TIMEOUT,
     },
     "URL": {
-        "baseBackendURL": "https://bn-filtering.herokuapp.com",
+        "baseBackendURL": "https://bnf-api-57up5bkmxa-uc.a.run.app",
         "bnfUserSpecifiedDataSlug": "/bnf/user-specified-time-series",
         "bnfFredDataSlug": "/bnf/fred-time-series",
         "fredDataSlug": "/fred-time-series"
